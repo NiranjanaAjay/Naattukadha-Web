@@ -97,7 +97,7 @@ export default function ProfilePage() {
     name: "Keira Madeline Victor",
     email: "keira@example.com",
     avatar: "/avatar.png",
-    joinDate: "October 2023",
+    joinDate: "August 2025",
     totalStamps: stampsData.filter(s => s.unlocked).length,
     placesVisited: 12,
     favoriteLocation: "Munnar"

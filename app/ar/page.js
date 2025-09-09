@@ -68,7 +68,7 @@ const ThreeDModel = ({ configs }) => {
 
     // --- Camera Setup ---
     const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 1000);
-    camera.position.z = 8;
+    camera.position.z = 5;
     camera.lookAt(0, 0, 0); // Keep the camera focused on the center
 
     // --- Renderer Setup ---
@@ -79,33 +79,32 @@ const ThreeDModel = ({ configs }) => {
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     mountRef.current.appendChild(renderer.domElement);
 
-    // --- Lighting Improvements (Studio-style three-point lighting) ---
-    // Ambient light for general illumination
-    const ambientLight = new THREE.AmbientLight(0xffffff, 1);
+    // --- Lighting ---
+    // Softer ambient light (just a base)
+    const ambientLight = new THREE.AmbientLight(0xffffff, 1.6);
     scene.add(ambientLight);
 
-    // Key light (main light source)
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.5);
-    keyLight.position.set(5, 5, 5);
-    keyLight.castShadow = true;
-    keyLight.shadow.mapSize.width = 2048;
-    keyLight.shadow.mapSize.height = 2048;
-    keyLight.shadow.camera.near = 0.5;
-    keyLight.shadow.camera.far = 20;
-    keyLight.shadow.camera.left = -10;
-    keyLight.shadow.camera.right = 10;
-    keyLight.shadow.camera.top = 10;
-    keyLight.shadow.camera.bottom = -10;
+    // Key light (main light source, stronger, angled)
+    const keyLight = new THREE.DirectionalLight(0xffffff, 3.2);
+    keyLight.position.set(0, 10,5);
+    // keyLight.castShadow = true;
+    // keyLight.shadow.mapSize.width = 2048;
+    // keyLight.shadow.mapSize.height = 2048;
+    // keyLight.shadow.camera.near = 0.5;
+    // keyLight.shadow.camera.far = 50;
     scene.add(keyLight);
-    
-    // Fill light (to soften shadows)
-    const fillLight = new THREE.DirectionalLight(0xffffff, 1);
-    fillLight.position.set(-5, 5, 5);
+    const keyLight2 = new THREE.DirectionalLight(0xffffff, 3.2);
+    keyLight2.position.set(10, 10,5);
+    scene.add(keyLight2);
+
+    // Fill light (weaker, opposite side to soften shadows)
+    const fillLight = new THREE.DirectionalLight(0xffffff, 1.8);
+    fillLight.position.set(-5, -5, 10);
     scene.add(fillLight);
 
-    // Rim light (to define the silhouette)
-    const rimLight = new THREE.DirectionalLight(0xffffff, 1);
-    rimLight.position.set(0, 5, -5);
+    // Back/rim light (creates outline separation from background)
+    const rimLight = new THREE.DirectionalLight(0xffffff, 1.6);
+    rimLight.position.set(0, 0, -10);
     scene.add(rimLight);
     
     // --- Model Grouping and Animation Management ---
@@ -174,10 +173,10 @@ const ThreeDModel = ({ configs }) => {
         mixer.update(delta);
       }
       
-      // Rotate the group of models slowly when not dragging
-      if (!isDragging) {
-        modelGroup.rotation.y += 0.005;
-      }
+      // // Rotate the group of models slowly when not dragging
+      // if (!isDragging) {
+      //   modelGroup.rotation.y += 0.005;
+      // }
 
       renderer.render(scene, camera);
     };
@@ -215,40 +214,40 @@ const ThreeDModel = ({ configs }) => {
     };
 
     // --- Attach Event Listeners and Initial Calls ---
-    const mountNode = mountRef.current;
-    if (mountNode) {
-      mountNode.addEventListener('mousedown', handleMouseDown);
-      mountNode.addEventListener('touchstart', (e) => {
-        handleMouseDown(e.touches[0]);
-      });
-      mountNode.addEventListener('touchmove', (e) => {
-        handleMouseMove(e.touches[0]);
-      });
-      mountNode.addEventListener('touchend', handleMouseUp);
-    }
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
-    window.addEventListener('resize', handleResize);
+    // const mountNode = mountRef.current;
+    // if (mountNode) {
+    //   mountNode.addEventListener('mousedown', handleMouseDown);
+    //   mountNode.addEventListener('touchstart', (e) => {
+    //     handleMouseDown(e.touches[0]);
+    //   });
+    //   mountNode.addEventListener('touchmove', (e) => {
+    //     handleMouseMove(e.touches[0]);
+    //   });
+    //   mountNode.addEventListener('touchend', handleMouseUp);
+    // }
+    // window.addEventListener('mousemove', handleMouseMove);
+    // window.addEventListener('mouseup', handleMouseUp);
+    // window.addEventListener('resize', handleResize);
 
     animate();
     handleResize();
 
     // --- Cleanup ---
     return () => {
-      if (mountNode) {
-        mountNode.removeChild(renderer.domElement);
-        mountNode.removeEventListener('mousedown', handleMouseDown);
-        mountNode.removeEventListener('touchstart', (e) => {
-          handleMouseDown(e.touches[0]);
-        });
-        mountNode.removeEventListener('touchmove', (e) => {
-          handleMouseMove(e.touches[0]);
-        });
-        mountNode.removeEventListener('touchend', handleMouseUp);
-      }
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
-      window.removeEventListener('resize', handleResize);
+      // if (mountNode) {
+      //   mountNode.removeChild(renderer.domElement);
+      //   mountNode.removeEventListener('mousedown', handleMouseDown);
+      //   mountNode.removeEventListener('touchstart', (e) => {
+      //     handleMouseDown(e.touches[0]);
+      //   });
+      //   mountNode.removeEventListener('touchmove', (e) => {
+      //     handleMouseMove(e.touches[0]);
+      //   });
+      //   mountNode.removeEventListener('touchend', handleMouseUp);
+      // }
+      // window.removeEventListener('mousemove', handleMouseMove);
+      // window.removeEventListener('mouseup', handleMouseUp);
+      // window.removeEventListener('resize', handleResize);
       
       // Dispose of Three.js resources
       scene.traverse((object) => {

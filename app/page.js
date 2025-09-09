@@ -41,7 +41,7 @@ export default function HomePage() {
     className="rounded-md"
   />
   <h1 className="text-xl font-bold text-green-800 tracking-wide">
-    NATTUKADHA AR
+    NAATTUKADHA AR
   </h1>
 </div>
             {/* Desktop Button */}
